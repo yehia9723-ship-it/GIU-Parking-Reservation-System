@@ -1,210 +1,122 @@
-# Assignment 1 — Environment Setup and Development Basics
+# GIU Parking Reservation System
 
-EBD (BINF 503), Winter 2026. About 2 hours.
+**Course:** Electronic Business Development (BINF 503) · Winter 2026  
+**Instructor:** Dr. Nourhan Hamdi  
+**Teaching Assistants:** Mr. Nour Gaser, Mr. Omar Alaa, Ms. Mariam Khalid, Mr. Younes Zied, Mr. Mahmoud Hani
 
-By the end you will have VS Code, Git, and Node.js installed. You will make
-your first commit and your first push.
+## 1. Team
 
-Slides that walk through all of this step by step:
-[assignment-01.pdf](assignment-01.pdf).
+| Name | Student ID | Tutorial group | GitHub username |
+|---|---|---|---|
+| Yehia Hossam | 16007348 | T3 | Yehia9723-ship-it |
 
-## 1. Setup
+## 2. The idea
 
-Install these, in order:
+GIU Parking Reservation System is a web application designed for GIU students and staff to find and reserve available parking spaces on campus. Users can view parking spaces, choose a date and time, make reservations, and cancel their bookings. Administrators can manage parking spaces and oversee reservations. The system aims to reduce the difficulty of finding parking and organize parking availability on campus.
 
-1. **VS Code** — <https://code.visualstudio.com/>
-2. **Git** — <https://git-scm.com/downloads> (Windows: this also installs Git Bash)
-3. **Node.js**, the **LTS** version — <https://nodejs.org/>
+## 3. Features
 
-**Windows:** close and reopen VS Code (and any terminal) after installing.
-It won't see `node` until you do.
+### 3.1 The full product
 
-Now open a terminal:
+- User registration and login.
+- Student and administrator accounts.
+- View available parking spaces.
+- Search and filter parking spaces by location and availability.
+- Reserve a parking space for a selected date and time.
+- View personal reservations.
+- Cancel existing reservations.
+- Prevent overlapping reservations for the same parking space.
+- Administrators can add, edit, and delete parking spaces.
+- Administrators can view and manage all reservations.
+- Display reservation status.
 
-1. Open VS Code.
-2. Click **Terminal** in the top menu bar.
-3. Click **New Terminal**.
+### 3.2 The use cases we will build
 
-A panel opens at the bottom of the window — that's the terminal. Click
-inside it, type, then press **Enter** to run a command.
+| # | Use case | What the user does | What they see | What is stored |
+|---|---|---|---|---|
+| 1 | Registration and login | Registers with name, email and password; logs in with email and password | Their dashboard with their name in the header | A User, with the password hashed |
+| 2 | Add parking spaces | Administrator enters a parking space number and location and adds it | Confirmation that the parking space was added | A ParkingSpace with its number, location and status |
+| 3 | Manage parking spaces | Administrator edits or deletes an existing parking space | Updated parking space information or confirmation of deletion | Updated or deleted ParkingSpace data |
+| 4 | Make a reservation | Student selects an available parking space, date, start time and end time | Reservation confirmation and booking details | A Reservation linked to the User and ParkingSpace |
+| 5 | Cancel a reservation | Student selects one of their active reservations and cancels it | Updated reservation status showing it is cancelled | Updated Reservation status |
+| 6 | Manage reservations | Administrator views reservations and approves or rejects booking requests | Updated reservation details and status | Updated Reservation status |
 
-**Commands** (like the ones below) go in the terminal. **Code and text**
-(like `solution.js`, later) go in a file, written in the editor — never
-typed into the terminal. ("Terminal," "shell," "command line," "CLI" all
-mean the same thing, just different names people use for it.)
+## 4. Who owns what
 
-To see your files: look at the **Explorer** sidebar (the file list on the
-left), or type `ls` (Mac/Linux/Git Bash) or `dir` (Windows) in the terminal.
+| Member | Use case |
+|---|---|
+| Yehia Hossam | 1. Registration and login |
+| Yehia Hossam | 2. Add parking spaces |
+| Yehia Hossam | 3. Manage parking spaces |
+| Yehia Hossam | 4. Make a reservation |
+| Yehia Hossam | 5. Cancel a reservation |
+| Yehia Hossam | 6. Manage reservations |
 
-Check both tools installed:
+## 5. Data model
+
+### User
+
+```js
+const userSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  email: { type: String, required: true, unique: true },
+  password: { type: String, required: true }, // stored hashed, never as plain text
+  role: { type: String, enum: ["student", "admin"], default: "student" },
+});
+```
+
+### ParkingSpace
+
+```js
+const parkingSpaceSchema = new mongoose.Schema({
+  spaceNumber: { type: String, required: true, unique: true },
+  location: { type: String, required: true },
+  status: { type: String, enum: ["active", "inactive"], default: "active" },
+});
+```
+
+### Reservation
+
+```js
+const reservationSchema = new mongoose.Schema({
+  user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+  parkingSpace: { type: mongoose.Schema.Types.ObjectId, ref: "ParkingSpace", required: true },
+  date: { type: Date, required: true },
+  startTime: { type: String, required: true },
+  endTime: { type: String, required: true },
+  status: {
+    type: String,
+    enum: ["pending", "approved", "rejected", "cancelled"],
+    default: "pending"
+  },
+});
+```
+
+## 6. Run it locally
+
+### Back end
 
 ```bash
-git --version
-node -v
+cd backend
+npm install
+# create backend/.env from backend/.env.example (see the table below)
+npm start
 ```
 
-You should see a version number for each. If not, restart your terminal.
+The API runs on http://localhost:3000.
 
-Now set your git identity. **Do this once — without it, your first commit will fail:**
+| Variable in `.env` | What it is |
+|---|---|
+| `MONGODB_URI` | The connection string of your MongoDB Atlas database |
+| `JWT_SECRET` | Any long random text, used to sign login tokens |
+| [Any other variable] | [What it is] |
+
+### Front end
 
 ```bash
-git config --global user.name "Your Name"
-git config --global user.email "your.email@student.giu-uni.de"
+cd frontend
+npm install
+npm run dev
 ```
 
-Then make a **GitHub account** if you don't have one: <https://github.com/>
-
-## 2. Get the repo
-
-1. On the assignment's GitHub page, click **Use this template → Create a new
-   repository**. Pick any name. Keep it on **your own GitHub account**.
-2. Clone **your** new repo and open it in VS Code:
-   - Open VS Code.
-   - Click the **Source Control** icon in the left sidebar.
-   - Click **Clone Repository**, paste your repo's URL, and pick a folder.
-   - Use this button, not the terminal — you'll use this same tab again soon.
-
-### Opening the folder again later
-
-You'll need to do this every time you come back to this project.
-
-**Start from VS Code:**
-1. Open VS Code (Windows: search "VS Code" in the Start Menu. Mac: use
-   Spotlight, or find it in Launchpad).
-2. Click **File → Open Folder...** (or **Open Folder** on the Welcome screen).
-3. Find your repo folder, select it, then click **Select Folder** (Windows)
-   or **Open** (Mac).
-
-**Or start from your files:**
-1. Open your file manager (File Explorer on Windows, Finder on Mac).
-2. Find your repo folder.
-3. Right-click it → **Open with Code** (if you see that option), or just
-   drag the folder onto an open VS Code window.
-
-## 3. Work through it, from the terminal
-
-Everything from here happens in a terminal, inside your project folder.
-Open one: **Terminal → New Terminal** — since your project is open in
-VS Code, it starts right there.
-
-This folder only has one file to run right now: `init.js`. Start there:
-
-```bash
-node init.js
-```
-
-It checks that everything is set up right. If something is wrong, it tells
-you how to fix it. If everything is good, it creates `step1/hi.js` — a new
-file that wasn't there before.
-
-### Step 1
-
-Run this:
-
-```bash
-node hi.js
-```
-
-**It will fail**, with a big red error. Look for this line in it:
-
-```
-Error: Cannot find module '/.../hi.js'
-```
-
-Node looked for `hi.js` right where you are, and it's not there — it's
-inside `step1/`. Two ways to fix it:
-
-```bash
-cd step1
-node hi.js
-```
-
-or, without moving, give the full path instead:
-
-```bash
-node step1/hi.js
-```
-
-Either way works. Once it runs, it creates `step2/okay.js`.
-
-### Step 2
-
-Get back to the project's root folder (tip: **Terminal → New Terminal** in
-VS Code always opens a fresh one there), then:
-
-```bash
-cd step2
-node okay.js
-```
-
-Once it runs, it creates `assignment/generate.js`.
-
-### The assignment
-
-Back to the root folder again, then:
-
-```bash
-cd assignment
-node generate.js
-```
-
-It asks you a few questions, then makes a small challenge just for you.
-It writes `question.md` in this folder — **read it**, it tells you exactly
-what to do.
-
-Then:
-
-1. Create `solution.js` in the `assignment/` folder: right-click
-   **assignment** in the Explorer sidebar → **New File** → type the name
-   → Enter. Write your code in the editor, not the terminal. Make it
-   print what `question.md` asks, in the same order.
-2. Check it:
-   ```bash
-   node solution.js
-   ```
-3. Commit and push (see below).
-
-## 4. Commit twice, two different ways
-
-You will commit **two times**, in two different ways:
-
-1. **Commit `question.md` through VS Code's Source Control tab.** Stage it,
-   write a message, click the checkmark to commit, then click **Sync
-   Changes** to push.
-2. **Commit `solution.js` from the terminal:**
-   ```bash
-   git add assignment/solution.js
-   git commit -m "Add solution"
-   git push
-   ```
-
-Both do the same thing. The Source Control tab is just buttons for
-`git add` / `git commit` / `git push`.
-
-## 5. Submit
-
-Fill in the submission form: <https://forms.gle/1f44aaXxVKVtTfgZ8>
-
-With:
-
-- Your name
-- Your student ID
-- Your GitHub username
-- Your repo's URL
-
-Push **before** you submit. We only check what's on GitHub.
-
-## Troubleshooting
-
-- **VS Code opens but your project isn't there:** see "Opening the folder
-  again later" in step 2.
-- **Don't see a terminal:** click **Terminal → New Terminal** in the top
-  menu.
-- **`git` or `node` says "not found":** close and reopen your terminal.
-- **Windows: `ls` doesn't work.** Use Git Bash, or type `dir` instead.
-- **`Cannot find module`:** Node can't find the file where you are. Either
-  `cd` into the right folder, or type the full path to the file.
-- **`init.js` or `generate.js` shows a git error:** you may have
-  downloaded a ZIP instead of cloning. Go back to step 2.
-- **A step's file is missing:** each step is created by the one before it.
-  Run `init.js`, then `hi.js`, then `okay.js`, in that order.
+The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
