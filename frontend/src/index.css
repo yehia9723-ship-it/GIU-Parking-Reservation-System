@@ -1,0 +1,138 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f6f6f7;
+  color: #222;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* Header */
+.header h1 { margin: 0; color: #e2001a; }
+.header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 12px 0 24px;
+}
+.header nav a { color: #e2001a; font-weight: 600; }
+
+/* Buttons: <button> and links that look like buttons */
+button,
+.button {
+  display: inline-block;
+  border: 1px solid #e2001a;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: white;
+  color: #e2001a;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+button + button,
+.button + button { margin-left: 8px; }
+.button.primary,
+.form button {
+  background: #e2001a;
+  color: white;
+}
+
+/* Pages and forms */
+.page {
+  max-width: 480px;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+}
+.page .card { box-shadow: none; padding: 0; margin: 16px 0; }
+
+.form label { display: block; margin-bottom: 16px; }
+.form input,
+.form select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+}
+
+.links li { margin-bottom: 8px; }
+.links a { color: #e2001a; }
+
+/* Lists of cards */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.toolbar h2 { margin: 0; }
+.toolbar select { padding: 6px 10px; border-radius: 8px; font: inherit; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+.card h2 { margin: 0 0 8px; font-size: 18px; }
+.card p { margin: 0 0 10px; color: #555; }
+
+/* Messages */
+.error,
+.success {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.error { background: #fde8ea; color: #b00016; }
+.success { background: #e6f6ea; color: #1b6b32; }
+
+/* Status labels */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.badge-pending { background: #fff4d6; color: #8a6100; }
+.badge-approved,
+.badge-active { background: #e6f6ea; color: #1b6b32; }
+.badge-rejected { background: #fde8ea; color: #b00016; }
+.badge-cancelled,
+.badge-inactive { background: #eee; color: #666; }
+
+/* Lab 9: who is logged in, in the header */
+.header nav span { color: #666; }
+.header nav button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e2001a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Log in, register: labels above inputs */
+.form > label:not(:has(input, select)) { margin-bottom: 0; }
+.form > input { margin-bottom: 16px; }

@@ -109,7 +109,12 @@ The API runs on http://localhost:3000.
 |---|---|
 | `MONGODB_URI` | The connection string of your MongoDB Atlas database |
 | `JWT_SECRET` | Any long random text, used to sign login tokens |
-| [Any other variable] | [What it is] |
+
+Everyone who registers is a student. To make an administrator, register the account in the app, then run this in `backend/`, then log out and log in again:
+
+```bash
+npm run make-admin -- admin@example.com
+```
 
 ### Front end
 
@@ -119,4 +124,4 @@ npm install
 npm run dev
 ```
 
-The app runs on [the address `npm run dev` prints, e.g. http://localhost:5173].
+The app runs on http://localhost:5173.
